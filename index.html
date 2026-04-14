@@ -1,0 +1,443 @@
+    <!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Civic Pulse - India's Community Issue Reporting Platform</title>
+    <link rel="stylesheet" href="style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+    <!-- Header Navigation -->
+    <header class="header">
+        <div class="container">
+            <div class="header__content">
+                <div class="header__brand">
+                    <h1 class="brand-title">🇮🇳 Civic Pulse</h1>
+                    <span class="brand-subtitle">India's Community Engagement Platform</span>
+                </div>
+                <nav class="header__nav">
+                    <button class="nav-btn active" data-view="home">Home</button>
+                    <button class="nav-btn" data-view="map">Map (🇮🇳)</button>
+                    <button class="nav-btn" data-view="public-issues">Public Issues</button>
+                    <button class="nav-btn" data-view="dashboard">Dashboard</button>
+                    <button class="nav-btn" data-view="admin">Admin</button>
+                </nav>
+                <div class="header__actions">
+                    <button class="btn btn--primary" id="reportIssueBtn">Report Issue</button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <main class="main">
+        <!-- Home View -->
+        <section id="homeView" class="view active">
+            <div class="hero">
+                <div class="container">
+                    <div class="hero__content">
+                        <h2 class="hero__title">Empowering Indian Communities Through Civic Engagement</h2>
+                        <p class="hero__description">Report civic issues across India, collaborate on solutions, and make your community better. Join thousands of Indian citizens working together to improve their neighborhoods from Kashmir to Kanyakumari.</p>
+                        <div class="hero__actions">
+                            <button class="btn btn--primary btn--lg" id="heroReportBtn">Report Issue</button>
+                            <button class="btn btn--outline btn--lg" id="heroMapBtn">View India Map</button>
+                            <button class="btn btn--secondary btn--lg" id="heroExploreBtn">Explore All Issues</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="stats-section">
+                <div class="container">
+                    <h3 class="stats-title">India-wide Civic Engagement Statistics</h3>
+                    <div class="stats-grid">
+                        <div class="stat-card">
+                            <div class="stat-card__number" id="totalIssues">0</div>
+                            <div class="stat-card__label">Total Issues Reported</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__number" id="resolvedIssues">0</div>
+                            <div class="stat-card__label">Issues Resolved</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__number" id="activeUsers">0</div>
+                            <div class="stat-card__label">Active Citizens</div>
+                        </div>
+                        <div class="stat-card">
+                            <div class="stat-card__number" id="statesActive">0</div>
+                            <div class="stat-card__label">States/UTs Active</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <div class="trending-issues">
+                <div class="container">
+                    <h3>🔥 Trending Issues Across India</h3>
+                    <div class="issues-grid" id="trendingIssuesGrid">
+                        <!-- Trending issues will be populated here -->
+                    </div>
+                    <div class="section-footer">
+                        <button class="btn btn--outline" id="viewAllIssuesBtn">View All Public Issues →</button>
+                    </div>
+                </div>
+            </div>
+
+            <div class="state-stats">
+                <div class="container">
+                    <h3>State-wise Issue Distribution</h3>
+                    <div class="chart-container" style="position: relative; height: 300px;">
+                        <canvas id="stateChart"></canvas>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- India Map View -->
+        <section id="mapView" class="view">
+            <div class="container">
+                <div class="map-header">
+                    <h2>🗺️ India Civic Issues Map</h2>
+                    <div class="map-filters">
+                        <select id="stateFilter" class="form-control">
+                            <option value="">All States/UTs</option>
+                        </select>
+                        <select id="categoryFilter" class="form-control">
+                            <option value="">All Categories</option>
+                        </select>
+                        <select id="statusFilter" class="form-control">
+                            <option value="">All Statuses</option>
+                        </select>
+                        <select id="priorityFilter" class="form-control">
+                            <option value="">All Priorities</option>
+                        </select>
+                        <button class="btn btn--secondary" id="toggleHeatmap">Toggle Density View</button>
+                    </div>
+                </div>
+                <div class="map-container">
+                    <div class="india-map" id="indiaMapContainer">
+                        <div id="liveMap" style="height:600px;width:100%;"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Public Issues View -->
+        <section id="publicIssuesView" class="view">
+            <div class="container">
+                <div class="public-issues-header">
+                    <h2>🏛️ Public Issues - Transparent Community Reporting</h2>
+                    <p class="section-description">View all reported civic issues across India. No login required - complete transparency in community problem-solving.</p>
+                </div>
+
+                <div class="issues-filters">
+                    <div class="filter-row">
+                        <input type="text" id="issuesSearchInput" class="form-control" placeholder="Search issues by keyword, location, or category...">
+                        <select id="issuesStateFilter" class="form-control">
+                            <option value="">Browse by State</option>
+                        </select>
+                        <select id="issuesCategoryFilter" class="form-control">
+                            <option value="">All Categories</option>
+                        </select>
+                        <select id="issuesPriorityFilter" class="form-control">
+                            <option value="">All Priorities</option>
+                        </select>
+                    </div>
+                    <div class="sort-options">
+                        <label>Sort by:</label>
+                        <button class="sort-btn active" data-sort="latest">Latest</button>
+                        <button class="sort-btn" data-sort="critical">Most Critical</button>
+                        <button class="sort-btn" data-sort="supported">Most Supported</button>
+                        <button class="sort-btn" data-sort="location">By Location</button>
+                    </div>
+                </div>
+
+                <div class="issues-summary">
+                    <div class="summary-stats">
+                        <span id="filteredCount">0</span> issues found
+                        <span class="separator">•</span>
+                        <span id="criticalCount">0</span> critical
+                        <span class="separator">•</span>
+                        <span id="resolvedCount">0</span> resolved
+                    </div>
+                </div>
+
+                <div class="public-issues-grid" id="publicIssuesGrid">
+                    <!-- Public issues will be populated here -->
+                </div>
+            </div>
+        </section>
+
+        <!-- Dashboard View -->
+        <section id="dashboardView" class="view">
+            <div class="container">
+                <div class="dashboard-header">
+                    <h2>📊 Your Civic Dashboard</h2>
+                    <div class="user-profile">
+                        <div class="user-avatar">PC</div>
+                        <div class="user-info">
+                            <div class="user-name">Priya Sharma</div>
+                            <div class="user-role">Community Member • Gurgaon, Haryana</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="dashboard-grid">
+                    <div class="dashboard-card">
+                        <h3>Your Impact Statistics</h3>
+                        <div class="user-stats">
+                            <div class="user-stat">
+                                <div class="user-stat__number" id="userIssuesReported">0</div>
+                                <div class="user-stat__label">Issues Reported</div>
+                            </div>
+                            <div class="user-stat">
+                                <div class="user-stat__number" id="userIssuesResolved">0</div>
+                                <div class="user-stat__label">Issues Resolved</div>
+                            </div>
+                            <div class="user-stat">
+                                <div class="user-stat__number" id="userPoints">0</div>
+                                <div class="user-stat__label">Civic Points</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Your Achievement Badges</h3>
+                        <div class="badges-grid" id="userBadges">
+                            <!-- User badges will be populated here -->
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>India Leaderboard</h3>
+                        <div class="leaderboard" id="leaderboard">
+                            <!-- Leaderboard will be populated here -->
+                        </div>
+                    </div>
+
+                    <div class="dashboard-card">
+                        <h3>Recent Civic Activity</h3>
+                        <div class="activity-feed" id="activityFeed">
+                            <!-- Activity feed will be populated here -->
+                        </div>
+                    </div>
+                </div>
+
+                <div class="nearby-issues">
+                    <div class="dashboard-card">
+                        <h3>🎯 Issues Nearby Your Area</h3>
+                        <div class="nearby-issues-list" id="nearbyIssuesList">
+                            <!-- Nearby issues will be populated here -->
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Admin Panel View -->
+        <section id="adminView" class="view">
+            <div class="container">
+                <div class="admin-header">
+                    <h2>🛠️ Admin Panel - India Operations</h2>
+                    <div class="admin-actions">
+                        <button class="btn btn--primary" id="bulkActionsBtn">Bulk Actions</button>
+                        <button class="btn btn--secondary" id="exportDataBtn">Export Data</button>
+                    </div>
+                </div>
+
+                <div class="admin-filters">
+                    <input type="text" id="adminSearchInput" class="form-control" placeholder="Search issues across India...">
+                    <select id="adminStateFilter" class="form-control">
+                        <option value="">All States/UTs</option>
+                    </select>
+                    <select id="adminCategoryFilter" class="form-control">
+                        <option value="">All Categories</option>
+                    </select>
+                    <select id="adminStatusFilter" class="form-control">
+                        <option value="">All Statuses</option>
+                    </select>
+                </div>
+
+                <div class="admin-analytics">
+                    <div class="analytics-grid">
+                        <div class="analytics-card">
+                            <h4>Issues by Category (India-wide)</h4>
+                            <div class="chart-container" style="position: relative; height: 200px;">
+                                <canvas id="categoryChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>Resolution Timeline</h4>
+                            <div class="chart-container" style="position: relative; height: 200px;">
+                                <canvas id="timelineChart"></canvas>
+                            </div>
+                        </div>
+                        <div class="analytics-card">
+                            <h4>Top Performing States</h4>
+                            <div class="chart-container" style="position: relative; height: 200px;">
+                                <canvas id="statesChart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="admin-issues">
+                    <div class="issues-table" id="adminIssuesTable">
+                        <!-- Admin issues table will be populated here -->
+                    </div>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Issue Reporting Modal -->
+    <div class="modal hidden" id="issueReportModal">
+        <div class="modal__backdrop"></div>
+        <div class="modal__content">
+            <div class="modal__header">
+                <h3>🚨 Report New Issue in India</h3>
+                <button class="modal__close" id="closeReportModal">&times;</button>
+            </div>
+            <form class="modal__body" id="issueReportForm">
+                <div class="form-group">
+                    <label class="form-label" for="issueTitle">Issue Title</label>
+                    <input type="text" id="issueTitle" class="form-control" placeholder="Brief description of the issue" required>
+                </div>
+                
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="issueState">State/UT</label>
+                        <select id="issueState" class="form-control" required>
+                            <option value="">Select State/UT</option>
+                        </select>
+                    </div>
+                    
+                <div class="form-group">
+                    <label class="form-label" for="issueTitle">City</label>
+                    <select id="issueState" class="form-control" required>
+                            <option value="">Select City</option>
+                            <option value="">-- Select a District --</option>
+                            <option value="bokaro">saad</option>
+  <option value="chatra">Chatra</option>
+  <option value="deoghar">Deoghar</option>
+  <option value="dhanbad">Dhanbad</option>
+  <option value="dumka">Dumka</option>
+  <option value="east-singhbhum">East Singhbhum</option>
+  <option value="garhwa">Garhwa</option>
+  <option value="giridih">Giridih</option>
+  <option value="godda">Godda</option>
+  <option value="gumla">Gumla</option>
+  <option value="hazaribagh">Hazaribagh</option>
+  <option value="jamtara">Jamtara</option>
+  <option value="khunti">Khunti</option>
+  <option value="koderma">Koderma</option>
+  <option value="latehar">Latehar</option>
+  <option value="lohardaga">Lohardaga</option>
+  <option value="pakur">Pakur</option>
+  <option value="palamu">Palamu</option>
+  <option value="ramgarh">Ramgarh</option>
+  <option value="ranchi">Ranchi</option>
+  <option value="sahibganj">Sahibganj</option>
+  <option value="saraikela-kharsawan">Saraikela Kharsawan</option>
+  <option value="simdega">Simdega</option>
+  <option value="west-singhbhum">West Singhbhum</option>
+  <option value="Mumbai">Mumbai</option>
+  <option value="Delhi">Delhi</option>
+  <option value="Bangalore">Bangalore</option>
+  <option value="Hyderabad">Hyderabad</option>
+  <option value="Chennai">Chennai</option>
+  <option value="Kolkata">Kolkata</option>
+  <option value="Ahmedabad">Ahmedabad</option>
+  <option value="Pune">Pune</option>
+  <option value="Jaipur">Jaipur</option>
+  <option value="Lucknow">Lucknow</option>
+  <option value="Surat">Surat</option>
+  <option value="Kanpur">Kanpur</option>
+  <option value="Nagpur">Nagpur</option>
+  <option value="Visakhapatnam">Visakhapatnam</option>
+  <option value="Indore">Indore</option>
+  <option value="Thane">Thane</option>
+  <option value="Bhopal">Bhopal</option>
+  <option value="Patna">Patna</option>
+  <option value="Vadodara">Vadodara</option>
+  <option value="Ghaziabad">Ghaziabad</option>
+
+                        </select>
+                </div>
+
+
+
+                <div class="form-group">
+                    <label class="form-label" for="issueDescription">Detailed Description</label>
+                    <textarea id="issueDescription" class="form-control" rows="4" placeholder="Describe the issue in detail. Include location specifics, impact on community, and any other relevant information." required></textarea>
+                </div>
+
+                <div class="form-row">
+                    <div class="form-group">
+                        <label class="form-label" for="issuePriority">Priority Level</label>
+                        <select id="issuePriority" class="form-control" required>
+                            <option value="">Select Priority</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label class="form-label" for="issueLocation">Specific Location</label>
+                        <input type="text" id="issueLocation" class="form-control" placeholder="e.g., Sector 42, Main Road, Near School" required>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="form-label" for="issuePhoto">Photo Evidence (Optional)</label>
+                    <div class="file-upload-placeholder">
+                        <div class="upload-icon">📷</div>
+                        <div class="upload-text">Click to upload image</div>
+                        <input type="file" id="issuePhoto" class="form-control hidden" accept="image/*">
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label class="checkbox-label">
+                        <input type="checkbox" id="anonymousReport">
+                        <span class="checkmark"></span>
+                        Report anonymously
+                    </label>
+                </div>
+
+                <div class="modal__footer">
+                    <button type="button" class="btn btn--outline" id="cancelReport">Cancel</button>
+                    <button type="submit" class="btn btn--primary">Submit Report</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Issue Details Modal -->
+    <div class="modal hidden" id="issueDetailsModal">
+        <div class="modal__backdrop"></div>
+        <div class="modal__content modal__content--large">
+            <div class="modal__header">
+                <h3 id="issueDetailsTitle">Issue Details</h3>
+                <button class="modal__close" id="closeDetailsModal">&times;</button>
+            </div>
+            <div class="modal__body" id="issueDetailsContent">
+                <!-- Issue details will be populated here -->
+            </div>
+        </div>
+    </div>
+
+    <!-- Success Toast -->
+    <div class="toast hidden" id="successToast">
+        <div class="toast__content">
+            <div class="toast__icon">✅</div>
+            <div class="toast__message" id="toastMessage"></div>
+        </div>
+    </div>
+
+<link
+  rel="stylesheet"
+  href="https://unpkg.com/leaflet/dist/leaflet.css"
+/>
+<script src="https://unpkg.com/leaflet/dist/leaflet.js"></script>
+<script src="app.js"></script>
+
+</body>
+</html>
